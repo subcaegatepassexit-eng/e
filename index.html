@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>E-Gate Pass</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#001043 0%,#203562 100%);color:white;min-height:100vh;padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .overflow-y-auto::-webkit-scrollbar{width:8px}
+  .overflow-y-auto::-webkit-scrollbar-track{background:#f1f1f1;border-radius:10px}
+  .overflow-y-auto::-webkit-scrollbar-thumb{background:#888;border-radius:10px}
+  .overflow-y-auto::-webkit-scrollbar-thumb:hover{background:#555}
+  .hidden{display:none}
+  .attachment-preview{max-width:160px;max-height:120px;border-radius:6px;border:1px solid #e5e7eb;display:block}
+</style>
+</head>
+<body>
+  <div id="main-content" class="w-full max-w-4xl space-y-12">
+    <div class="space-y-2">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-wide">E-Gate Pass</h1>
+      <p class="text-lg">Faculty of Computer Science & Engineering</p>
+    </div>
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+      <button onclick="showLogin('student')" class="px-6 py-3 bg-indigo-600 rounded-lg shadow-lg">Student Login</button>
+      <button onclick="showLogin('faculty')" class="px-6 py-3 bg-blue-600 rounded-lg shadow-lg">Faculty Login</button>
+      <button onclick="showLogin('signup')" class="px-6 py-3 bg-gray-500 rounded-lg shadow-lg">Sign Up</button>
+    </div>
+  </div>
+
+  <div id="forms-content" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-gray-900 bg-opacity-80 z-50">
+    <div class="w-full max-w-4xl bg-white text-gray-800 rounded-lg p-6 shadow-lg overflow-y-auto max-h-[95vh] relative">
+      <button onclick="showMainContent()" class="absolute top-4 left-4 text-gray-500 hover:text-black" aria-label="Back">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+      </button>
+
+      <div id="student-login-form" class="space-y-6 hidden">
+        <h2 class="text-2xl font-bold mb-4">Student Login</h2>
+        <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+          <input type="text" id="studentEnrollmentInput" placeholder="Enrollment No" required class="w-full p-3 border rounded-md">
+          <input type="password" id="studentPasswordInput" placeholder="Password" minlength="4" required class="w-full p-3 border rounded-md">
+          <div class="flex justify-between items-center">
+            <a href="#" onclick="openForgotModal('student');return false" class="text-sm text-blue-600 hover:underline">Forgot password?</a>
+            <a href="#" onclick="showLogin('signup');return false" class="text-sm text-gray-600 hover:underline">New user? Sign up</a>
+          </div>
+          <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-md">Log In</button>
+        </form>
+        <div id="student-login-message" class="text-sm mt-2 text-red-600" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="faculty-login-form" class="space-y-6 hidden">
+        <h2 class="text-2xl font-bold mb-4">Faculty Login</h2>
+        <form onsubmit="handleFacultyLogin(event)" class="space-y-4">
+          <input type="text" id="facultyIdInput" placeholder="Faculty ID or Email" required class="w-full p-3 border rounded-md">
+          <input type="password" id="facultyPasswordInput" placeholder="Password" minlength="4" required class="w-full p-3 border rounded-md">
+          <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-md">Log In</button>
+        </form>
+        <div id="faculty-login-message" class="text-sm mt-2 text-red-600" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="signup-form" class="space-y-6 hidden">
+        <h2 class="text-2xl font-bold mb-4">Create an Account</h2>
+        <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-6" autocomplete="off">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="text" name="name" placeholder="Name" required class="p-3 border rounded-md" />
+            <input type="text" name="fatherName" placeholder="Father's Name" required class="p-3 border rounded-md" />
+            <input type="text" name="surname" placeholder="Surname" required class="p-3 border rounded-md" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="email" name="email" placeholder="Email" required class="p-3 border rounded-md" />
+            <input type="tel" name="contactNo" placeholder="Contact No." pattern="[0-9]{10}" required class="p-3 border rounded-md" />
+            <div>
+              <input type="date" id="dob" name="dob" class="p-3 border rounded-md w-full" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="text" name="semester" value="BCA 5th Sem" readonly class="p-3 border rounded-md bg-gray-100" />
+            <input type="text" name="enrollmentNo" placeholder="Enrollment No" required class="p-3 border rounded-md" />
+          </div>
+          <input id="signup-password" type="password" name="password" placeholder="Create Password" minlength="4" required class="w-full p-3 border rounded-md" />
+          <input id="signup-password-confirm" type="password" placeholder="Confirm Password" minlength="4" required class="w-full p-3 border rounded-md" />
+          <div>
+            <div class="flex gap-6 justify-start">
+              <label class="inline-flex items-center"><input type="radio" name="gender" value="Male" required class="mr-2" /> Male</label>
+              <label class="inline-flex items-center"><input type="radio" name="gender" value="Female" required class="mr-2" /> Female</label>
+              <label class="inline-flex items-center"><input type="radio" name="gender" value="Other" required class="mr-2" /> Other</label>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 bg-green-600 text-white rounded-md">SIGN UP</button>
+        </form>
+        <div id="signup-message" class="text-sm mt-2 text-green-600" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="student-dashboard" class="hidden w-full max-w-5xl px-4 md:px-8 py-8 space-y-8 bg-white text-gray-900 rounded-lg shadow-2xl border-2 border-gray-200">
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+      <h2 class="text-3xl font-bold text-gray-800">Student Dashboard</h2>
+      <button onclick="handleLogout()" class="px-4 py-2 bg-red-500 text-white rounded-lg">Logout</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div id="egate-pass-form-container" class="space-y-6">
+        <h3 class="text-2xl font-bold text-gray-700">E-GATE PASS APPLICATION</h3>
+        <form class="space-y-4" onsubmit="handleGrievanceSubmit(event)" enctype="multipart/form-data">
+          <div><input type="text" id="studentName" name="studentName" placeholder="Student Name" required class="mt-1 block w-full rounded-md border-gray-300 p-2" readonly></div>
+          <div><input type="text" id="enrollmentNumber" name="enrollmentNumber" placeholder="Enrollment No" required class="mt-1 block w-full rounded-md border-gray-300 p-2" readonly></div>
+          <div><textarea id="reason" name="reason" placeholder="Reason for Gate Pass" rows="4" required class="mt-1 block w-full rounded-md border-gray-300 p-2"></textarea></div>
+          <div>
+            <input id="attachmentInput" type="file" accept="image/*,application/pdf,.doc,.docx" class="mt-1 block w-full text-sm" />
+            <p id="attachment-help" class="text-xs text-gray-500 mt-1">Attachment (optional, max 5 MB). Supported: images, PDF, DOC/DOCX.</p>
+            <div id="attachment-preview-container" class="mt-2"></div>
+          </div>
+          <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-md">Submit Application</button>
+        </form>
+      </div>
+
+      <div class="space-y-6">
+        <h3 class="text-2xl font-bold text-gray-700">My History <i class="fas fa-sync-alt animate-spin text-sm text-blue-500"></i></h3>
+        <div id="grievances-list" class="space-y-4 p-4 rounded-md bg-gray-50 max-h-96 overflow-y-auto"><p class="text-gray-500 text-sm italic">You have no submitted grievances yet.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="faculty-dashboard" class="hidden w-full max-w-7xl px-4 md:px-8 py-8 space-y-6 bg-white text-gray-900 rounded-lg shadow-2xl border-2 border-gray-200">
+    <div class="flex justify-between items-center mb-2">
+      <h2 id="faculty-dashboard-title" class="text-3xl font-bold text-gray-800">Faculty Dashboard</h2>
+      <div class="flex items-center gap-3">
+        <span id="faculty-role-badge" class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">Viewing as: <strong class="ml-1" id="faculty-role-label">Faculty</strong></span>
+        <div class="text-sm text-gray-600" id="faculty-name-label"></div>
+        <button onclick="handleLogout()" class="px-4 py-2 bg-red-500 text-white rounded-lg">Logout</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 items-start">
+      <div class="flex gap-2 bg-gray-50 p-3 rounded-md shadow-sm">
+        <button onclick="setFacultyRole('Dean')" id="role-dean" class="px-4 py-2 rounded-md text-sm font-medium">Dean</button>
+        <button onclick="setFacultyRole('Faculty')" id="role-faculty" class="px-4 py-2 rounded-md text-sm font-medium">Faculty</button>
+        <button onclick="setFacultyRole('HOD')" id="role-hod" class="px-4 py-2 rounded-md text-sm font-medium">HOD</button>
+      </div>
+      <div class="flex-1 text-left">
+        <p id="faculty-role-desc" class="text-sm text-gray-600">Select a role to change available actions and view.</p>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-2xl font-bold text-gray-700">All Student Grievances <i class="fas fa-sync-alt animate-spin text-sm text-blue-500"></i></h3>
+      <div id="all-grievances-list" class="space-y-4 p-4 rounded-md bg-gray-50 max-h-[70vh] overflow-y-auto"><p class="text-gray-500 text-sm italic">No grievances submitted yet.</p></div>
+    </div>
+  </div>
+
+  <div id="message-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-gray-900 bg-opacity-75">
+    <div class="bg-white p-6 rounded-lg shadow-xl text-gray-800 text-center max-w-sm w-full">
+      <p id="message-text" class="text-lg font-semibold mb-4"></p>
+      <button id="message-ok-btn" class="px-4 py-2 bg-blue-500 text-white rounded-md">OK</button>
+    </div>
+  </div>
+
+  <div id="forgot-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-gray-900 bg-opacity-75">
+    <div class="bg-white p-6 rounded-lg shadow-xl text-gray-800 max-w-md w-full">
+      <h3 id="forgot-title" class="text-xl font-semibold mb-3">Reset Password</h3>
+      <p id="forgot-desc" class="text-sm text-gray-600 mb-3">Enter your email or contact admin for reset instructions.</p>
+      <input id="forgot-input" type="text" placeholder="Enter Email" class="w-full p-3 border rounded-md mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeForgotModal()" class="px-4 py-2 bg-gray-300 rounded-md">Cancel</button>
+        <button onclick="submitForgot()" id="forgot-submit-btn" class="px-4 py-2 bg-blue-600 text-white rounded-md">Find Account</button>
+      </div>
+      <p id="forgot-feedback" class="mt-3 text-sm"></p>
+    </div>
+  </div>
+
+<script type="module">
+// --- All Firebase removed. Local in-browser storage implementation below. ---
+
+// Utilities
+function uid(){ return 'id-' + Math.random().toString(36).slice(2,11); }
+function escapeHtml(s){ if(!s && s!==0) return ''; return String(s).replace(/[&<>'"\/]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'\/'}[m]; }); }
+
+const STORAGE_USERS_KEY = 'egate_users';
+const STORAGE_GRIEVANCES_KEY = 'egate_grievances';
+
+// Allowed mime types for attachments
+const ALLOWED_MIME = new Set([
+  'image/jpeg','image/png','image/gif','image/webp',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+]);
+
+function sanitizeFileName(name){
+  return name.replace(/[^\w.\-]/g,'_').slice(0,200);
+}
+
+// --- Local storage helpers ---
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]') }catch(e){ return [] } }
+function saveUsers(users){ localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users||[])) }
+function loadGrievances(){ try{ return JSON.parse(localStorage.getItem(STORAGE_GRIEVANCES_KEY) || '[]') }catch(e){ return [] } }
+function saveGrievances(list){ localStorage.setItem(STORAGE_GRIEVANCES_KEY, JSON.stringify(list||[])) }
+
+// --- Simple "auth" state (client-only) ---
+let currentUser = null; // profile object (from users list)
+let currentAuthUser = null; // { uid, email } minimal
+
+// If no users exist, create a sample faculty account for demo
+(function ensureDemoAccounts(){
+  const users = loadUsers();
+  if(!users.some(u=>u.email === 'dean@example.com')){
+    users.push({
+      uid: uid(),
+      email: 'dean@example.com',
+      password: 'demo1234',
+      name: 'Dean Demo',
+      role: 'Dean',
+      type: 'faculty',
+      facultyId: 'DEAN001',
+      enrollmentNo: ''
+    });
+  }
+  if(!users.some(u=>u.email === 'faculty@example.com')){
+    users.push({
+      uid: uid(),
+      email: 'faculty@example.com',
+      password: 'demo1234',
+      name: 'Faculty Demo',
+      role: 'Faculty',
+      type: 'faculty',
+      facultyId: 'FAC001',
+      enrollmentNo: ''
+    });
+  }
+  saveUsers(users);
+})();
+
+// --- Profile helpers (local) ---
+async function createUserProfile(uid, profile){
+  const users = loadUsers();
+  const p = {
+    uid,
+    type: profile.type || 'student',
+    name: profile.name || '',
+    surname: profile.surname || '',
+    email: profile.email || '',
+    enrollmentNo: profile.enrollmentNo || '',
+    semester: profile.semester || 'BCA 5th Sem',
+    contactNo: profile.contactNo || '',
+    dob: profile.dob || '',
+    gender: profile.gender || '',
+    role: profile.role || (profile.type === 'faculty' ? 'Faculty' : 'Student'),
+    facultyId: profile.facultyId || '',
+    createdAt: new Date().toISOString()
+  };
+  users.push(p);
+  saveUsers(users);
+  return p;
+}
+
+async function loadProfileByEnrollment(enrollmentNo){
+  if(!enrollmentNo) return null;
+  const users = loadUsers();
+  return users.find(u => String(u.enrollmentNo) === String(enrollmentNo)) || null;
+}
+
+async function loadProfileByFacultyId(facultyId){
+  if(!facultyId) return null;
+  const users = loadUsers();
+  return users.find(u => String(u.facultyId) === String(facultyId)) || null;
+}
+
+// --- Auth functions (local) ---
+async function createUserWithEmailAndPassword(email, password){
+  const users = loadUsers();
+  if(users.some(u=>u.email === email)) throw new Error('Email already in use');
+  const newUid = uid();
+  const userRecord = { uid: newUid, email, password, name: email.split('@')[0], role: 'Student', type: 'student', enrollmentNo: '' };
+  users.push(userRecord);
+  saveUsers(users);
+  return { user: { uid: newUid, email } };
+}
+
+async function signInWithEmailAndPassword(email, password){
+  const users = loadUsers();
+  const u = users.find(x => x.email === email && x.password === password);
+  if(!u) throw new Error('Invalid credentials');
+  currentAuthUser = { uid: u.uid, email: u.email };
+  currentUser = u;
+  // show appropriate dashboard
+  if(currentUser.type === 'student') showStudentDashboard(currentUser);
+  else showFacultyDashboard();
+  return { user: currentAuthUser };
+}
+
+async function signOut(){
+  currentAuthUser = null;
+  currentUser = null;
+  showMainContent();
+  renderGrievances();
+  renderAllGrievances();
+  return;
+}
+
+async function sendPasswordResetEmail(email){
+  const users = loadUsers();
+  const u = users.find(x => x.email === email);
+  if(!u) throw new Error('No account found');
+  // in local demo, we simply return success — in production you'd send an email
+  return true;
+}
+
+// --- UI helpers ---
+window.showLogin = function(type){
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('forms-content').classList.remove('hidden');
+  ['student-login-form','faculty-login-form','signup-form'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  if(type==='student') document.getElementById('student-login-form').classList.remove('hidden');
+  if(type==='faculty') document.getElementById('faculty-login-form').classList.remove('hidden');
+  if(type==='signup') document.getElementById('signup-form').classList.remove('hidden');
+};
+window.showMainContent = function(){ document.getElementById('main-content').classList.remove('hidden'); document.getElementById('forms-content').classList.add('hidden'); document.getElementById('student-dashboard').classList.add('hidden'); document.getElementById('faculty-dashboard').classList.add('hidden'); };
+
+function showMessageModal(text, ok = true){
+  document.getElementById('message-text').textContent = text;
+  document.getElementById('message-modal').classList.remove('hidden');
+  const btn = document.getElementById('message-ok-btn');
+  btn.onclick = () => { document.getElementById('message-modal').classList.add('hidden'); if(ok){} };
+}
+
+// --- Signup ---
+window.handleSignup = async function(e){
+  try{
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const email = (form.get('email') || '').trim();
+    const p1 = document.getElementById('signup-password').value;
+    const p2 = document.getElementById('signup-password-confirm').value;
+    if(!p1 || p1.length < 4){ showMessageModal('Password must be at least 4 characters.', false); return; }
+    if(p1 !== p2){ showMessageModal('Passwords do not match.', false); return; }
+    const enrollmentNo = (form.get('enrollmentNo') || '').trim();
+    const users = loadUsers();
+    if(users.some(u=>String(u.enrollmentNo) === String(enrollmentNo))){ showMessageModal("An account with this enrollment already exists.", false); return; }
+    // create auth user record
+    const newUid = uid();
+    users.push({
+      uid: newUid,
+      email,
+      password: p1,
+      name: form.get('name') || '',
+      surname: form.get('surname') || '',
+      fatherName: form.get('fatherName') || '',
+      contactNo: form.get('contactNo') || '',
+      dob: form.get('dob') || '',
+      semester: form.get('semester') || 'BCA 5th Sem',
+      enrollmentNo,
+      gender: form.get('gender') || '',
+      role: 'Student',
+      type: 'student',
+      facultyId: ''
+    });
+    saveUsers(users);
+    showMessageModal(`Account created for ${form.get('name') || email.split('@')[0]}! You can now log in with enrollment and password.`, true);
+    e.target.reset();
+    showLogin('student');
+  }catch(err){
+    console.error(err);
+    showMessageModal('Signup error: ' + (err.message||err), false);
+  }
+};
+
+// --- Student login by enrollment -> email mapping ---
+window.handleStudentLogin = async function(e){
+  try{
+    e.preventDefault();
+    const enrollment = (document.getElementById('studentEnrollmentInput').value || '').trim();
+    const password = (document.getElementById('studentPasswordInput').value || '');
+    if(!enrollment || !password){ showMessageModal('Enter Enrollment No and Password.', false); return; }
+    const profile = await loadProfileByEnrollment(enrollment);
+    if(!profile || !profile.email){ showMessageModal('No account found for this Enrollment No.', false); return; }
+    // sign in
+    try{
+      await signInWithEmailAndPassword(profile.email, password);
+      document.getElementById('studentEnrollmentInput').value=''; document.getElementById('studentPasswordInput').value='';
+      showMessageModal(`Welcome, ${profile.name}!`, true);
+    }catch(err){
+      showMessageModal('Invalid Enrollment or Password.', false);
+    }
+  }catch(err){
+    console.error(err);
+    showMessageModal('Invalid Enrollment or Password.', false);
+  }
+};
+
+// --- Faculty login ---
+window.handleFacultyLogin = async function(e){
+  try{
+    e.preventDefault();
+    const fidOrEmail = (document.getElementById('facultyIdInput').value || '').trim();
+    const pwd = (document.getElementById('facultyPasswordInput').value || '');
+    if(!fidOrEmail || !pwd){ document.getElementById('faculty-login-message').textContent = 'Enter Faculty ID/Email and Password.'; setTimeout(()=>document.getElementById('faculty-login-message').textContent='',3000); return; }
+    let emailToUse = fidOrEmail.includes('@') ? fidOrEmail : null;
+    if(!emailToUse){
+      const profile = await loadProfileByFacultyId(fidOrEmail);
+      if(!profile){ document.getElementById('faculty-login-message').textContent = 'Invalid Faculty ID or Password.'; setTimeout(()=>document.getElementById('faculty-login-message').textContent='',3000); return; }
+      emailToUse = profile.email;
+    }
+    try{
+      await signInWithEmailAndPassword(emailToUse, pwd);
+      document.getElementById('facultyIdInput').value=''; document.getElementById('facultyPasswordInput').value='';
+      showMessageModal(`Welcome, ${emailToUse}`, true);
+    }catch(err){
+      document.getElementById('faculty-login-message').textContent = 'Invalid Faculty ID or Password.'; setTimeout(()=>document.getElementById('faculty-login-message').textContent='',4000);
+    }
+  }catch(err){
+    console.error(err);
+    document.getElementById('faculty-login-message').textContent = 'Invalid Faculty ID or Password.'; setTimeout(()=>document.getElementById('faculty-login-message').textContent='',4000);
+  }
+};
+
+// --- Logout ---
+window.handleLogout = async function(){
+  try {
+    await signOut();
+    showMessageModal("Logged out successfully!", true);
+    showMainContent();
+    renderGrievances(); renderAllGrievances();
+  } catch(err) { console.error(err); showMessageModal('Logout failed', false); }
+};
+
+// --- Read file as data URL (for local storage upload simulation) ---
+function readFileAsDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(fr.result);
+    fr.onerror = ()=>reject(new Error('File read error'));
+    fr.readAsDataURL(file);
+  });
+}
+
+// --- Grievance submission (local storage) ---
+window.handleGrievanceSubmit = async function(e){
+  try{
+    e.preventDefault();
+    if(!currentAuthUser || !currentUser){ showMessageModal("Authentication error. Please log in again.", false); return; }
+    const reason = document.getElementById('reason').value.trim();
+    const enrollmentNo = document.getElementById('enrollmentNumber').value;
+    const studentName = document.getElementById('studentName').value;
+    if(!reason){ showMessageModal('Enter reason.', false); return; }
+    const fileInput = document.getElementById('attachmentInput');
+    let attachment = null;
+    if(fileInput && fileInput.files && fileInput.files[0]){
+      const file = fileInput.files[0];
+      const maxBytes = 5 * 1024 * 1024;
+      if(file.size > maxBytes){ showMessageModal('Attachment exceeds 5 MB limit.', false); return; }
+      if(file.type && !ALLOWED_MIME.has(file.type)){ showMessageModal('Unsupported attachment type. Allowed: images, PDF, DOC, DOCX.', false); return; }
+      const safeName = sanitizeFileName(file.name);
+      const dataUrl = await readFileAsDataURL(file);
+      attachment = { name: safeName, size: file.size, type: file.type, url: dataUrl };
+    }
+    const grievances = loadGrievances();
+    const newG = {
+      id: uid(),
+      studentUid: currentAuthUser.uid,
+      studentName,
+      enrollmentNo,
+      reason,
+      attachment,
+      status: 'Submitted',
+      createdAt: new Date().toISOString(),
+      history: []
+    };
+    grievances.push(newG);
+    saveGrievances(grievances);
+    showMessageModal("Your application has been submitted!", true);
+    e.target.reset();
+    const container = document.getElementById('attachment-preview-container'); if(container) container.innerHTML = '';
+    renderGrievances();
+    renderAllGrievances();
+  }catch(err){
+    console.error(err);
+    showMessageModal("Error submitting application. Try again.", false);
+  }
+};
+
+// --- Update grievance status (local) ---
+window.updateGrievanceStatus = async function(docId, newStatus){
+  try{
+    if(!currentAuthUser || !currentUser){ showMessageModal("Not authenticated", false); return; }
+    const grievances = loadGrievances();
+    const idx = grievances.findIndex(g=>g.id===docId);
+    if(idx === -1){ showMessageModal("Grievance not found.", false); return; }
+    const g = grievances[idx];
+    if(g.status === 'Approved' || g.status === 'Rejected'){ showMessageModal('Decision already final and cannot be changed.', false); return; }
+    if((newStatus === 'Approved' || newStatus === 'Rejected') && (!currentUser || !(currentUser.role === 'Dean' || currentUser.role === 'HOD'))){
+      showMessageModal('Only Dean or HOD can Approve/Reject.', false); return;
+    }
+    const history = g.history || [];
+    history.push({ by: currentUser ? (currentUser.name || currentUser.email) : 'Unknown', role: currentUser ? (currentUser.role || '') : '', status: newStatus, at: new Date().toISOString() });
+    g.status = newStatus;
+    g.history = history;
+    grievances[idx] = g;
+    saveGrievances(grievances);
+    showMessageModal(`Grievance status updated to '${newStatus}'.`, true);
+    renderGrievances(); renderAllGrievances();
+  }catch(err){
+    console.error(err);
+    showMessageModal('Failed to update status.', false);
+  }
+};
+
+// --- Render student grievances ---
+async function renderGrievances(){
+  const grievancesList = document.getElementById('grievances-list');
+  if(!grievancesList) return;
+  if(!currentAuthUser){ grievancesList.innerHTML = '<p class="text-gray-500 text-sm italic">Please log in to see your submissions.</p>'; return; }
+  try{
+    const docs = loadGrievances().filter(g => g.studentUid === currentAuthUser.uid).sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+    grievancesList.innerHTML = '';
+    if(!docs || docs.length===0){ grievancesList.innerHTML = '<p class="text-gray-500 text-sm italic">You have no submitted grievances yet.</p>'; return; }
+    docs.forEach(gr=>{
+      const item = document.createElement('div'); item.className = 'bg-white p-4 rounded-md shadow';
+      const statusColor = gr.status === 'Submitted' ? 'bg-yellow-100 text-yellow-800' : gr.status === 'Approved' ? 'bg-green-100 text-green-800' : gr.status === 'Rejected' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800';
+      const ts = new Date(gr.createdAt);
+      let attHtml = '';
+      if(gr.attachment && gr.attachment.name){
+        const safeName = escapeHtml(gr.attachment.name);
+        attHtml = `<div class="mt-2"><strong>Attachment:</strong> <a href="${gr.attachment.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">${safeName}</a>`;
+        if(gr.attachment.type && gr.attachment.type.startsWith('image/')){ attHtml += `<div class="mt-2"><img class="attachment-preview" src="${gr.attachment.url}" alt="${safeName}"></div>`; }
+        attHtml += `</div>`;
+      }
+      let histHtml = '';
+      if(gr.history && gr.history.length){
+        const finalEntry = gr.history.slice().reverse().find(h => h.status === 'Approved' || h.status === 'Rejected');
+        if(finalEntry){
+          const when = new Date(finalEntry.at).toLocaleString();
+          histHtml = `<div class="mt-2 text-xs text-gray-500"><strong>Decision:</strong> ${escapeHtml(finalEntry.status)} by ${escapeHtml(finalEntry.by)} (${escapeHtml(finalEntry.role)}) on ${when}</div>`;
+        }
+      }
+      item.innerHTML = `<div class="flex justify-between items-start"><div><p class="text-sm font-semibold">Reason: <span class="text-gray-600 font-normal">${escapeHtml(gr.reason)}</span></p><p class="text-xs text-gray-400 mt-1">Submitted: ${ts.toLocaleString()}</p>${attHtml}${histHtml}</div><div class="ml-4"><span class="px-3 py-1 text-xs font-bold uppercase rounded-full ${statusColor}">${gr.status}</span></div></div>`;
+      grievancesList.appendChild(item);
+    });
+  }catch(err){
+    console.error(err);
+    grievancesList.innerHTML = '<p class="text-gray-500 text-sm italic">Unable to load submissions.</p>';
+  }
+}
+window.renderGrievances = renderGrievances;
+
+// --- Render all grievances (faculty view) ---
+async function renderAllGrievances(){
+  const el = document.getElementById('all-grievances-list');
+  if(!el) return;
+  if(!currentAuthUser || !currentUser){ el.innerHTML = '<p class="text-gray-500 text-sm italic">Log in as faculty to view all grievances.</p>'; return; }
+  try{
+    const docs = loadGrievances().slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+    el.innerHTML = '';
+    if(!docs || docs.length===0){ el.innerHTML = '<p class="text-gray-500 text-sm italic">No grievances submitted yet.</p>'; return; }
+    const roleNote = document.createElement('p'); roleNote.className = 'text-sm text-gray-600 mb-2'; roleNote.textContent = `You are viewing as ${currentUser.role || 'Faculty'}. Actions may differ based on role.`; el.appendChild(roleNote);
+    docs.forEach(gr=>{
+      const item = document.createElement('div'); item.className = 'bg-white p-4 rounded-md shadow flex flex-col sm:flex-row justify-between items-start';
+      const statusColor = gr.status === 'Submitted' ? 'bg-yellow-100 text-yellow-800' : gr.status === 'Approved' ? 'bg-green-100 text-green-800' : gr.status === 'Rejected' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800';
+      const ts = new Date(gr.createdAt);
+      let attHtml = '';
+      if(gr.attachment && gr.attachment.name){
+        const safeName = escapeHtml(gr.attachment.name);
+        attHtml = `<div class="mt-2"><strong>Attachment:</strong> <a href="${gr.attachment.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">${safeName}</a>`;
+        if(gr.attachment.type && gr.attachment.type.startsWith('image/')){ attHtml += `<div class="mt-2"><img class="attachment-preview" src="${gr.attachment.url}" alt="${safeName}"></div>`; }
+        attHtml += `</div>`;
+      }
+      let controlsHtml = '';
+      if(gr.status === 'Approved' || gr.status === 'Rejected'){
+        controlsHtml = `<div class="text-xs text-gray-500">Decision final</div>`;
+      } else if(currentUser && (currentUser.role === 'Dean' || currentUser.role === 'HOD')){
+        controlsHtml = `<div class="flex gap-2"><button onclick="updateGrievanceStatus('${gr.id}','Approved')" class="px-3 py-1 bg-green-500 text-white text-xs rounded-full">Approve</button><button onclick="updateGrievanceStatus('${gr.id}','Rejected')" class="px-3 py-1 bg-red-500 text-white text-xs rounded-full">Reject</button></div>`;
+      } else {
+        controlsHtml = `<div class="flex gap-2"><button onclick="updateGrievanceStatus('${gr.id}','Reviewed')" class="px-3 py-1 bg-gray-500 text-white text-xs rounded-full">Mark Reviewed</button></div>`;
+      }
+      item.innerHTML = `<div class="flex-grow text-left"><p class="text-sm font-semibold">Student: <span class="text-gray-600 font-normal">${escapeHtml(gr.studentName)} (${escapeHtml(gr.enrollmentNo)})</span></p><p class="text-sm font-semibold mt-1">Reason: <span class="text-gray-600 font-normal">${escapeHtml(gr.reason)}</span></p><p class="text-xs text-gray-400 mt-1">Submitted: ${ts.toLocaleString()}</p>${attHtml}</div><div class="mt-4 sm:mt-0 sm:ml-4 flex-shrink-0 flex flex-col items-end gap-2"><span class="px-3 py-1 text-xs font-bold uppercase rounded-full ${statusColor}">${gr.status}</span>${controlsHtml}</div>`;
+      el.appendChild(item);
+    });
+  }catch(err){
+    console.error(err);
+    el.innerHTML = '<p class="text-gray-500 text-sm italic">Unable to load grievances.</p>';
+  }
+}
+window.renderAllGrievances = renderAllGrievances;
+
+// --- Forgot password modal functions ---
+window.openForgotModal = function(role){
+  if(role !== 'student'){ return; }
+  document.getElementById('forgot-title').textContent = 'Reset Student Password';
+  document.getElementById('forgot-desc').textContent = 'Enter your email. A password reset link will be simulated locally (or contact admin).';
+  document.getElementById('forgot-input').value = '';
+  document.getElementById('forgot-feedback').textContent = '';
+  document.getElementById('forgot-modal').classList.remove('hidden');
+};
+window.closeForgotModal = function(){ document.getElementById('forgot-modal').classList.add('hidden'); };
+
+window.submitForgot = async function(){
+  const val = (document.getElementById('forgot-input').value || '').trim();
+  const feedback = document.getElementById('forgot-feedback');
+  if(!val){ feedback.textContent = 'Enter Email.'; feedback.className='text-sm text-red-600'; return; }
+  try{
+    await sendPasswordResetEmail(val);
+    feedback.textContent = `Password reset simulated for ${val}. (In demo, contact admin to change password.)`;
+    feedback.className='text-sm text-gray-700';
+  }catch(err){
+    console.error(err);
+    feedback.textContent = 'No account found or unable to send.';
+    feedback.className='text-sm text-red-600';
+  }
+};
+
+// --- Faculty role UI ---
+window.setFacultyRole = function(role){ if(currentUser){ currentUser.role = role; // update stored user role
+  const users = loadUsers(); const idx = users.findIndex(u=>u.uid===currentUser.uid); if(idx!==-1){ users[idx].role = role; saveUsers(users); } } updateFacultyRoleUI(); renderAllGrievances(); };
+function updateFacultyRoleUI(){ document.getElementById('faculty-role-label').textContent = (currentUser && currentUser.role) ? currentUser.role : 'Faculty'; document.getElementById('faculty-role-desc').textContent = currentUser && currentUser.role==='Dean' ? 'Dean can approve or reject applications.' : currentUser && currentUser.role==='HOD' ? 'HOD can approve or reject applications within department.' : 'Faculty can review and mark applications as Reviewed.'; ['dean','faculty','hod'].forEach(r=>{ const btn = document.getElementById('role-'+r); if(btn) btn.classList.remove('bg-blue-600','text-white'); }); const active = (currentUser && currentUser.role ? currentUser.role : 'Faculty').toLowerCase(); const activeBtn = document.getElementById('role-'+active); if(activeBtn){ activeBtn.classList.add('bg-blue-600','text-white'); } }
+
+// --- Show dashboards ---
+function showStudentDashboard(profile){
+  document.getElementById('forms-content').classList.add('hidden');
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('student-dashboard').classList.remove('hidden');
+  document.getElementById('faculty-dashboard').classList.add('hidden');
+  document.getElementById('studentName').value = profile.name || '';
+  document.getElementById('enrollmentNumber').value = profile.enrollmentNo || '';
+  renderGrievances();
+}
+
+function showFacultyDashboard(){
+  document.getElementById('forms-content').classList.add('hidden');
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('faculty-dashboard').classList.remove('hidden');
+  document.getElementById('student-dashboard').classList.add('hidden');
+  updateFacultyRoleUI();
+  renderAllGrievances();
+}
+
+// --- Attachment preview + validation on selection ---
+function attachAttachmentPreview(){
+  const attachmentInput = document.getElementById('attachmentInput');
+  if(attachmentInput){
+    attachmentInput.addEventListener('change', function(){
+      const container = document.getElementById('attachment-preview-container');
+      if(!container) return;
+      container.innerHTML = '';
+      const file = this.files && this.files[0];
+      if(!file) return;
+      const maxBytes = 5 * 1024 * 1024;
+      if(file.size > maxBytes){ container.innerHTML = '<p class="text-sm text-red-600">File exceeds 5 MB limit.</p>'; this.value = ''; return; }
+      if(file.type && !ALLOWED_MIME.has(file.type)){ container.innerHTML = '<p class="text-sm text-red-600">Unsupported file type. Allowed: images, PDF, DOC, DOCX.</p>'; this.value = ''; return; }
+      const p = document.createElement('p'); p.className = 'text-sm text-gray-600'; p.textContent = `Selected: ${file.name} (${Math.round(file.size/1024)} KB)`; container.appendChild(p);
+      if(file.type && file.type.startsWith('image/')){ const img = document.createElement('img'); img.className = 'attachment-preview mt-2'; const reader = new FileReader(); reader.onload = ()=>{ img.src = reader.result; container.appendChild(img); }; reader.readAsDataURL(file); }
+    });
+  }
+}
+
+// --- Initialize UI from local storage (if someone already logged in in this session, keep them) ---
+(function restoreSession(){
+  // no persistent session for this demo; keep user signed out on load
+})();
+
+window.addEventListener('DOMContentLoaded', async ()=>{
+  attachAttachmentPreview();
+  updateFacultyRoleUI();
+  renderGrievances();
+  renderAllGrievances();
+});
+</script>
+
+</body>
+</html>
